@@ -185,7 +185,10 @@
     if (!buffer.length || !Number.isFinite(buffer.duration)) throw new Error("The audio file has no playable samples.");
     notify(`${buffer.duration > 300 ? "Long track: keep this tab open. " : ""}Finding the beat locally… ${buffer.duration > ANALYSIS_SECONDS ? "Analyzing the first two minutes." : ""}`);
     // Hold the existing track until all preparation succeeds, so a bad import is recoverable.
-    const [estimate, peaks] = await Promise.all([estimateBeats(buffer), buildPeaks(buffer)]);
+    // Demo tempo is known by construction; skip analysis so it starts fast.
+    const [estimate, peaks] = demo
+      ? [{ bpm: 120, offset: 0.15, confidence: 0.98, reliable: true }, await buildPeaks(buffer)]
+      : await Promise.all([estimateBeats(buffer), buildPeaks(buffer)]);
     state.buffer = buffer;
     state.peaks = peaks;
     state.bpm = estimate.bpm;
@@ -349,7 +352,8 @@
     try {
       const context = getContext();
       // Resume synchronously from the gesture, before any delayed playback work.
-      await context.resume();
+      await Promise.race([context.resume(), new Promise((resolve) => setTimeout(resolve, 1200))]);
+      if (context.state !== "running") throw new Error("Audio is still suspended by the browser. Tap Play again.");
       if (state.playing || state.busy) return;
       if (state.position >= state.buffer.duration - 0.01) state.position = 0;
       if (ui["loop-enabled"].checked && (state.position < loopStart() || state.position >= loopEnd())) state.position = loopStart();
@@ -523,7 +527,8 @@
     pause(); setBusy(true); notify("Building your original 120 BPM rhythm locally…");
     try {
       const context = getContext();
-      await context.resume();
+      await Promise.race([context.resume(), new Promise((resolve) => setTimeout(resolve, 1200))]);
+      if (context.state !== "running") throw new Error("Audio is still suspended by the browser. Tap Play again.");
       const buffer = await makeDemo(context);
       await installBuffer(buffer, "DanceLoop demo · salsa-inspired rhythm", true);
     } catch (error) { notify(`The demo could not be created. ${error.message}`, true); }
