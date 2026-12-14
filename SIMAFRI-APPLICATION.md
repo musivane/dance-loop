@@ -3,7 +3,9 @@
 **Status:** Project presentation draft. This document does not claim that hosting has been granted or activated.
 
 **Project:** DanceLoop  
-**Planned domain:** musivane.us.ci  
+**Domain:** musivane.us.ci
+**Live demo:** https://musivane.github.io/dance-loop/
+**Source:** https://github.com/musivane/dance-loop (MIT)  
 **Requested hosting:** A small static site on a 0.5 vCPU / 512 MB VPS.
 
 ## What the project does
@@ -25,6 +27,10 @@ DanceLoop does not upload, host, store, or share users' tracks. It has no accoun
 ## Attribution commitment
 
 Within **7 days of VPS activation**, the homepage will display **Powered by Simafri VPS** and a working **Markleex** link using the URL supplied by the provider. The current homepage visibly labels both as pending attribution placeholders. Its Markleex `href="#"` is deliberately not a fabricated external link, and a TODO marks where the supplied URL must be inserted. Pending text will be updated after activation; the provider URL will be the explicit exception to the initial no-external-link placeholder policy. No third-party resources need to be embedded.
+
+## Roadmap
+
+DanceLoop is a public beta in active development. Planned next steps: a wrapped timeline that lays one song out evenly across about ten lanes so the whole track is visible at once, draggable markers that snap and auto-align to the beat grid, rhythm-correction controls, and downbeat/confidence diagnostics — an Advanced view alongside the simple practice view.
 
 ## Maintenance intent
 
