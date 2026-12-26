@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Empty audio replacement</title>
+<output>Running</output>
+<main id="app"></main><input id="song" type="file" hidden><div id="toast"></div>
+<script type="module">
+import '../src/main.mjs';
+const result=document.querySelector('output'),toast=document.querySelector('#toast');
+async function drop(name,buffer){
+  AudioContext.prototype.decodeAudioData=async()=>buffer;
+  const event=new Event('drop',{cancelable:true});
+  event.dataTransfer={files:[{name,arrayBuffer:async()=>new ArrayBuffer(0)}]};
+  document.dispatchEvent(event);
+  await new Promise(resolve=>setTimeout(resolve,0));
+}
+try{
+  await drop('song.wav',new AudioBuffer({length:44100,sampleRate:44100}));
+  const play=document.querySelector('#app [data-act=play]');
+  if(!play||document.querySelector('.songtitle').textContent!=='song.wav')throw Error('Song not loaded');
+  await drop('empty.wav',{duration:0,length:0});
+  if(toast.hidden||toast.textContent!=='Could not decode this audio file')throw Error('Missing error');
+  if(!play.isConnected)throw Error('Play button removed');
+  result.textContent='Pass';
+}catch(e){result.textContent=e.message;throw e}
+</script>
